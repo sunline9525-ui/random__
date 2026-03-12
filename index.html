@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>학생 랜덤 선발</title>
+
+<style>
+
+body{
+font-family:"맑은 고딕";
+background:linear-gradient(135deg,#ffdff1,#e6ecff);
+margin:0;
+padding:40px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+background:white;
+padding:30px;
+border-radius:20px;
+box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+
+h1{
+margin-top:0;
+text-align:center;
+}
+
+label{
+font-weight:bold;
+}
+
+input,textarea{
+width:100%;
+padding:10px;
+margin-top:6px;
+margin-bottom:18px;
+border-radius:10px;
+border:1px solid #ccc;
+font-size:14px;
+}
+
+button{
+padding:10px 20px;
+border:none;
+border-radius:12px;
+background:#ff7db7;
+color:white;
+font-size:15px;
+cursor:pointer;
+margin-right:10px;
+transition:0.2s;
+}
+
+button:hover{
+background:#ff5ea6;
+transform:scale(1.05);
+}
+
+.result{
+margin-top:20px;
+padding:15px;
+background:#f7f3ff;
+border-radius:12px;
+}
+
+.student{
+padding:10px 14px;
+background:white;
+margin:6px;
+border-radius:10px;
+display:inline-block;
+border:2px solid #ffd3ec;
+font-weight:bold;
+}
+
+.history{
+margin-top:20px;
+background:#fff6fa;
+padding:12px;
+border-radius:12px;
+max-height:200px;
+overflow:auto;
+font-size:14px;
+}
+
+.titleIcon{
+font-size:24px;
+margin-right:6px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎲 학생 랜덤 선발기 🎉</h1>
+
+<label>👥 학생 수</label>
+<input id="studentCount" type="number" value="30">
+
+<label>⭐ 선발 인원</label>
+<input id="pickCount" type="number" value="1">
+
+<label>📋 이름 명단 (선택)</label>
+<textarea id="nameList" rows="6"
+placeholder="한 줄에 한 명씩 입력하세요
+예)
+김하늘
+이서준
+박지우"></textarea>
+
+<button onclick="draw()">🎲 랜덤 선발</button>
+<button onclick="resetResult()">🔄 결과 초기화</button>
+
+<div class="result">
+<h3>🏆 선발 결과</h3>
+<div id="result"></div>
+</div>
+
+<div class="history">
+<h3>📜 선발 기록</h3>
+<div id="history"></div>
+</div>
+
+</div>
+
+<script>
+
+const saveKey="studentRandomPicker";
+
+function loadData(){
+
+const data=localStorage.getItem(saveKey);
+
+if(!data) return;
+
+const obj=JSON.parse(data);
+
+studentCount.value=obj.studentCount;
+pickCount.value=obj.pickCount;
+nameList.value=obj.names;
+
+showHistory(obj.history||[]);
+
+}
+
+function saveData(history){
+
+const data={
+studentCount:studentCount.value,
+pickCount:pickCount.value,
+names:nameList.value,
+history:history
+};
+
+localStorage.setItem(saveKey,JSON.stringify(data));
+
+}
+
+function draw(){
+
+let count=parseInt(studentCount.value);
+let pick=parseInt(pickCount.value);
+
+let names=nameList.value.split("\n").filter(n=>n.trim()!="");
+
+let students=[];
+
+for(let i=1;i<=count;i++){
+
+let name=names[i-1];
+
+if(name){
+students.push(i+"번 "+name);
+}else{
+students.push(i+"번");
+}
+
+}
+
+students.sort(()=>Math.random()-0.5);
+
+let selected=students.slice(0,pick);
+
+let resultDiv=document.getElementById("result");
+
+resultDiv.innerHTML="";
+
+selected.forEach(s=>{
+let div=document.createElement("div");
+div.className="student";
+div.textContent="✨ "+s;
+resultDiv.appendChild(div);
+});
+
+let history=getHistory();
+
+history.unshift(selected.join(", "));
+
+if(history.length>20) history.pop();
+
+showHistory(history);
+
+saveData(history);
+
+}
+
+function getHistory(){
+
+const data=localStorage.getItem(saveKey);
+
+if(!data) return [];
+
+return JSON.parse(data).history||[];
+
+}
+
+function showHistory(list){
+
+const div=document.getElementById("history");
+
+div.innerHTML="";
+
+list.forEach(item=>{
+
+let d=document.createElement("div");
+d.textContent="🎯 "+item;
+
+div.appendChild(d);
+
+});
+
+}
+
+function resetResult(){
+
+document.getElementById("result").innerHTML="";
+
+}
+
+loadData();
+
+</script>
+
+</body>
+</html>
