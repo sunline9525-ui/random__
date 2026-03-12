@@ -2,248 +2,391 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<title>학생 랜덤 선발</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Random Student Picker</title>
 
 <style>
-
 body{
-font-family:"맑은 고딕";
-background:linear-gradient(135deg,#ffdff1,#e6ecff);
-margin:0;
-padding:40px;
+  font-family:"맑은 고딕", sans-serif;
+  background:linear-gradient(135deg,#ffdff1,#e6ecff);
+  margin:0;
+  padding:40px 20px;
 }
 
 .container{
-max-width:900px;
-margin:auto;
-background:white;
-padding:30px;
-border-radius:20px;
-box-shadow:0 10px 25px rgba(0,0,0,0.15);
+  max-width:900px;
+  margin:auto;
+  background:white;
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.12);
 }
 
 h1{
-margin-top:0;
-text-align:center;
+  margin-top:0;
+  text-align:center;
+  color:#444;
 }
 
 label{
-font-weight:bold;
+  display:block;
+  font-weight:bold;
+  margin-bottom:6px;
+  color:#555;
 }
 
-input,textarea{
-width:100%;
-padding:10px;
-margin-top:6px;
-margin-bottom:18px;
-border-radius:10px;
-border:1px solid #ccc;
-font-size:14px;
+input, textarea{
+  width:100%;
+  box-sizing:border-box;
+  padding:12px;
+  margin-bottom:18px;
+  border-radius:12px;
+  border:1px solid #d9d9e8;
+  font-size:14px;
+  background:#fffdff;
+}
+
+textarea{
+  resize:vertical;
+  min-height:140px;
+}
+
+.button-wrap{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:18px;
 }
 
 button{
-padding:10px 20px;
-border:none;
-border-radius:12px;
-background:#ff7db7;
-color:white;
-font-size:15px;
-cursor:pointer;
-margin-right:10px;
-transition:0.2s;
+  padding:11px 18px;
+  border:none;
+  border-radius:12px;
+  background:#ff7db7;
+  color:white;
+  font-size:14px;
+  cursor:pointer;
+  transition:0.2s;
 }
 
 button:hover{
-background:#ff5ea6;
-transform:scale(1.05);
+  background:#ff5ea6;
+  transform:translateY(-1px);
+}
+
+button.sub{
+  background:#8f9bff;
+}
+
+button.sub:hover{
+  background:#7584ff;
+}
+
+button.gray{
+  background:#b7b7c9;
+}
+
+button.gray:hover{
+  background:#9f9fb5;
+}
+
+.result, .history{
+  margin-top:20px;
+  padding:16px;
+  border-radius:14px;
 }
 
 .result{
-margin-top:20px;
-padding:15px;
-background:#f7f3ff;
-border-radius:12px;
-}
-
-.student{
-padding:10px 14px;
-background:white;
-margin:6px;
-border-radius:10px;
-display:inline-block;
-border:2px solid #ffd3ec;
-font-weight:bold;
+  background:#f7f3ff;
 }
 
 .history{
-margin-top:20px;
-background:#fff6fa;
-padding:12px;
-border-radius:12px;
-max-height:200px;
-overflow:auto;
-font-size:14px;
+  background:#fff6fa;
 }
 
-.titleIcon{
-font-size:24px;
-margin-right:6px;
+.section-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
 }
 
+.student{
+  padding:10px 14px;
+  background:white;
+  margin:6px 6px 0 0;
+  border-radius:10px;
+  display:inline-block;
+  border:2px solid #ffd3ec;
+  font-weight:bold;
+  color:#444;
+}
+
+.history-item{
+  background:white;
+  border:1px solid #f0d8e6;
+  border-radius:10px;
+  padding:10px 12px;
+  margin-top:8px;
+  color:#555;
+  line-height:1.5;
+}
+
+.empty{
+  color:#888;
+  font-size:14px;
+  padding:8px 0;
+}
+
+.helper{
+  font-size:13px;
+  color:#777;
+  margin-top:-8px;
+  margin-bottom:14px;
+}
+
+@media (max-width: 600px){
+  .container{
+    padding:22px 16px;
+  }
+
+  button{
+    width:100%;
+  }
+
+  .button-wrap{
+    flex-direction:column;
+  }
+}
 </style>
 </head>
-
 <body>
 
 <div class="container">
+  <h1>🎲 학생 랜덤 선발기 🎉</h1>
 
-<h1>🎲 학생 랜덤 선발기 🎉</h1>
+  <label for="studentCount">👥 학생 수</label>
+  <input id="studentCount" type="number" min="1" value="30">
 
-<label>👥 학생 수</label>
-<input id="studentCount" type="number" value="30">
+  <label for="pickCount">⭐ 선발 인원</label>
+  <input id="pickCount" type="number" min="1" value="1">
 
-<label>⭐ 선발 인원</label>
-<input id="pickCount" type="number" value="1">
+  <label for="nameList">📋 이름 명단 (선택)</label>
+  <textarea id="nameList" placeholder="한 줄에 한 명씩 입력하세요&#10;예)&#10;김하늘&#10;이서준&#10;박지우"></textarea>
+  <div class="helper">명단을 입력하면 출석번호와 이름이 함께 표시됩니다. 비워두면 출석번호만 표시됩니다.</div>
 
-<label>📋 이름 명단 (선택)</label>
-<textarea id="nameList" rows="6"
-placeholder="한 줄에 한 명씩 입력하세요
-예)
-김하늘
-이서준
-박지우"></textarea>
+  <div class="button-wrap">
+    <button onclick="draw()">🎲 랜덤 선발</button>
+    <button class="sub" onclick="loadSavedNames()">📥 명단 불러오기</button>
+    <button class="sub" onclick="clearNames()">🧹 명단 지우기</button>
+    <button class="gray" onclick="resetResult()">🔄 결과 초기화</button>
+    <button class="gray" onclick="clearHistory()">🗑 선발 기록 삭제</button>
+  </div>
 
-<button onclick="draw()">🎲 랜덤 선발</button>
-<button onclick="resetResult()">🔄 결과 초기화</button>
+  <div class="result">
+    <div class="section-top">
+      <h3>🏆 선발 결과</h3>
+    </div>
+    <div id="result"></div>
+  </div>
 
-<div class="result">
-<h3>🏆 선발 결과</h3>
-<div id="result"></div>
-</div>
-
-<div class="history">
-<h3>📜 선발 기록</h3>
-<div id="history"></div>
-</div>
-
+  <div class="history">
+    <div class="section-top">
+      <h3>📜 선발 기록</h3>
+    </div>
+    <div id="history"></div>
+  </div>
 </div>
 
 <script>
+const saveKey = "studentRandomPicker";
+const savedNamesKey = "studentRandomPicker_namesOnly";
 
-const saveKey="studentRandomPicker";
+const studentCountEl = document.getElementById("studentCount");
+const pickCountEl = document.getElementById("pickCount");
+const nameListEl = document.getElementById("nameList");
+const resultEl = document.getElementById("result");
+const historyEl = document.getElementById("history");
 
-function loadData(){
+function getNamesArray(){
+  return nameListEl.value
+    .split("\n")
+    .map(name => name.trim())
+    .filter(name => name !== "");
+}
 
-const data=localStorage.getItem(saveKey);
+function getSavedData(){
+  const data = localStorage.getItem(saveKey);
+  if(!data) return null;
 
-if(!data) return;
-
-const obj=JSON.parse(data);
-
-studentCount.value=obj.studentCount;
-pickCount.value=obj.pickCount;
-nameList.value=obj.names;
-
-showHistory(obj.history||[]);
-
+  try{
+    return JSON.parse(data);
+  }catch(e){
+    return null;
+  }
 }
 
 function saveData(history){
-
-const data={
-studentCount:studentCount.value,
-pickCount:pickCount.value,
-names:nameList.value,
-history:history
-};
-
-localStorage.setItem(saveKey,JSON.stringify(data));
-
+  const data = {
+    studentCount: studentCountEl.value,
+    pickCount: pickCountEl.value,
+    names: nameListEl.value,
+    history: history
+  };
+  localStorage.setItem(saveKey, JSON.stringify(data));
 }
 
-function draw(){
-
-let count=parseInt(studentCount.value);
-let pick=parseInt(pickCount.value);
-
-let names=nameList.value.split("\n").filter(n=>n.trim()!="");
-
-let students=[];
-
-for(let i=1;i<=count;i++){
-
-let name=names[i-1];
-
-if(name){
-students.push(i+"번 "+name);
-}else{
-students.push(i+"번");
+function saveNamesOnly(){
+  localStorage.setItem(savedNamesKey, nameListEl.value);
 }
 
-}
+function loadData(){
+  const obj = getSavedData();
+  if(!obj) return;
 
-students.sort(()=>Math.random()-0.5);
-
-let selected=students.slice(0,pick);
-
-let resultDiv=document.getElementById("result");
-
-resultDiv.innerHTML="";
-
-selected.forEach(s=>{
-let div=document.createElement("div");
-div.className="student";
-div.textContent="✨ "+s;
-resultDiv.appendChild(div);
-});
-
-let history=getHistory();
-
-history.unshift(selected.join(", "));
-
-if(history.length>20) history.pop();
-
-showHistory(history);
-
-saveData(history);
-
+  studentCountEl.value = obj.studentCount || 30;
+  pickCountEl.value = obj.pickCount || 1;
+  nameListEl.value = obj.names || "";
+  showHistory(obj.history || []);
 }
 
 function getHistory(){
+  const obj = getSavedData();
+  if(!obj || !obj.history) return [];
+  return obj.history;
+}
 
-const data=localStorage.getItem(saveKey);
+function draw(){
+  const count = parseInt(studentCountEl.value, 10);
+  const pick = parseInt(pickCountEl.value, 10);
 
-if(!data) return [];
+  if(isNaN(count) || count < 1){
+    alert("학생 수를 1명 이상 입력해주세요.");
+    return;
+  }
 
-return JSON.parse(data).history||[];
+  if(isNaN(pick) || pick < 1){
+    alert("선발 인원을 1명 이상 입력해주세요.");
+    return;
+  }
 
+  if(pick > count){
+    alert("선발 인원은 학생 수보다 많을 수 없습니다.");
+    return;
+  }
+
+  const names = getNamesArray();
+  const students = [];
+
+  for(let i = 1; i <= count; i++){
+    const name = names[i - 1];
+    if(name){
+      students.push(i + "번 " + name);
+    }else{
+      students.push(i + "번");
+    }
+  }
+
+  for(let i = students.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [students[i], students[j]] = [students[j], students[i]];
+  }
+
+  const selected = students.slice(0, pick);
+
+  resultEl.innerHTML = "";
+  selected.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "student";
+    div.textContent = "✨ " + item;
+    resultEl.appendChild(div);
+  });
+
+  const history = getHistory();
+  history.unshift(selected.join(", "));
+  if(history.length > 20){
+    history.pop();
+  }
+
+  showHistory(history);
+  saveData(history);
+  saveNamesOnly();
 }
 
 function showHistory(list){
+  historyEl.innerHTML = "";
 
-const div=document.getElementById("history");
+  if(list.length === 0){
+    historyEl.innerHTML = '<div class="empty">저장된 선발 기록이 없습니다.</div>';
+    return;
+  }
 
-div.innerHTML="";
-
-list.forEach(item=>{
-
-let d=document.createElement("div");
-d.textContent="🎯 "+item;
-
-div.appendChild(d);
-
-});
-
+  list.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "history-item";
+    div.textContent = "🎯 " + item;
+    historyEl.appendChild(div);
+  });
 }
 
 function resetResult(){
-
-document.getElementById("result").innerHTML="";
-
+  resultEl.innerHTML = "";
 }
 
-loadData();
+function clearHistory(){
+  const obj = getSavedData() || {
+    studentCount: studentCountEl.value,
+    pickCount: pickCountEl.value,
+    names: nameListEl.value,
+    history: []
+  };
 
+  obj.history = [];
+  localStorage.setItem(saveKey, JSON.stringify(obj));
+  showHistory([]);
+}
+
+function clearNames(){
+  nameListEl.value = "";
+  saveNamesOnly();
+
+  const history = getHistory();
+  saveData(history);
+}
+
+function loadSavedNames(){
+  const savedNames = localStorage.getItem(savedNamesKey);
+
+  if(savedNames === null || savedNames === ""){
+    alert("저장된 명단이 없습니다.");
+    return;
+  }
+
+  nameListEl.value = savedNames;
+
+  const history = getHistory();
+  saveData(history);
+}
+
+nameListEl.addEventListener("input", function(){
+  saveNamesOnly();
+  const history = getHistory();
+  saveData(history);
+});
+
+studentCountEl.addEventListener("input", function(){
+  const history = getHistory();
+  saveData(history);
+});
+
+pickCountEl.addEventListener("input", function(){
+  const history = getHistory();
+  saveData(history);
+});
+
+loadData();
+showHistory(getHistory());
 </script>
 
 </body>
